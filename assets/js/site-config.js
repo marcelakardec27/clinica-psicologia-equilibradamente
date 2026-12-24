@@ -17,6 +17,15 @@ window.SITE = {
     tiktok: "",
     linkedin: ""
   },
+  /* Popup de entrada. ativo: false desliga. de/ate: AAAA-MM-DD, inclusive. */
+  avisoEntrada: {
+    ativo: true,
+    de: "2026-12-20",
+    ate: "2027-01-06",
+    chave: "equilibra-aviso-natal-2026",
+    imagem: "assets/img/mensagem-natal.jpg",
+    alt: "Mensagem de Natal da Equilibradamente. Que neste Natal você encontre sentido na vida, olhe para si com gentileza e reconheça tudo de bonito que existe em você. Que encontre acolhimento em quem ama, mas que também saiba fazer de si um lugar seguro para habitar. Que reconheça sua força e acolha suas fragilidades. Que não lhe faltem amor, saúde, fartura, vínculos seguros e sensibilidade para apreciar a beleza das pequenas coisas. Um Natal de afeto, presença e significado. Com carinho, Milena Kardec, Psicóloga."
+  },
   /* JSON do serviço da clínica. Vazio até a conta profissional estar ligada. O token não fica aqui. */
   feedUrl: "",
   assuntos: [

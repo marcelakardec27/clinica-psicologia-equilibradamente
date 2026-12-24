@@ -199,6 +199,102 @@
     });
   }
 
+  function hojeIso() {
+    var agora = new Date();
+    var mes = String(agora.getMonth() + 1).padStart(2, "0");
+    var dia = String(agora.getDate()).padStart(2, "0");
+    return agora.getFullYear() + "-" + mes + "-" + dia;
+  }
+
+  function avisoJaVisto(chave) {
+    try {
+      return sessionStorage.getItem(chave) === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function marcarAvisoVisto(chave) {
+    try {
+      sessionStorage.setItem(chave, "1");
+    } catch (error) {}
+  }
+
+  function mountAvisoEntrada(depois) {
+    var aviso = site.avisoEntrada || {};
+    var chave = aviso.chave || "equilibra-aviso-entrada";
+    var hoje = hojeIso();
+    var noPeriodo = (!aviso.de || hoje >= aviso.de) && (!aviso.ate || hoje <= aviso.ate);
+
+    function seguir() {
+      if (typeof depois === "function") depois();
+    }
+
+    var naHome = document.body.getAttribute("data-aviso-entrada") === "home";
+
+    if (!naHome || !aviso.ativo || !aviso.imagem || !noPeriodo || avisoJaVisto(chave)) {
+      seguir();
+      return;
+    }
+
+    var fundo = document.createElement("div");
+    fundo.className = "aviso-entrada";
+    fundo.setAttribute("role", "dialog");
+    fundo.setAttribute("aria-modal", "true");
+    fundo.setAttribute("aria-labelledby", "aviso-entrada-titulo");
+
+    var caixa = document.createElement("div");
+    caixa.className = "aviso-entrada-caixa";
+
+    var titulo = document.createElement("h2");
+    titulo.id = "aviso-entrada-titulo";
+    titulo.className = "aviso-entrada-titulo";
+    titulo.textContent = "Mensagem de Natal";
+
+    var imagem = document.createElement("img");
+    imagem.src = root + aviso.imagem;
+    imagem.alt = aviso.alt || "Mensagem de Natal da Equilibradamente.";
+
+    var fechar = document.createElement("button");
+    fechar.type = "button";
+    fechar.className = "aviso-entrada-fechar";
+    fechar.setAttribute("aria-label", "Fechar mensagem de Natal");
+    fechar.textContent = "×";
+
+    function encerrar(guardar) {
+      if (guardar !== false) marcarAvisoVisto(chave);
+      if (fundo.parentNode) fundo.remove();
+      document.body.classList.remove("aviso-aberto");
+      document.removeEventListener("keydown", aoTeclar);
+      seguir();
+    }
+
+    function aoTeclar(event) {
+      if (event.key === "Escape") {
+        encerrar();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      event.preventDefault();
+      fechar.focus({ preventScroll: true });
+    }
+
+    imagem.addEventListener("error", function () { encerrar(false); });
+    fechar.addEventListener("click", encerrar);
+    fundo.addEventListener("click", function (event) {
+      if (event.target === fundo) encerrar();
+    });
+    document.addEventListener("keydown", aoTeclar);
+
+    caixa.appendChild(titulo);
+    caixa.appendChild(imagem);
+    caixa.appendChild(fechar);
+    fundo.appendChild(caixa);
+    document.body.appendChild(fundo);
+    document.body.classList.add("aviso-aberto");
+    fechar.focus({ preventScroll: true });
+  }
+
   function mountCookies() {
     if (consent()) return;
     var bar = document.createElement("div");
@@ -559,7 +655,7 @@
   applyFills();
   mountMenu();
   mountFaq();
-  mountCookies();
+  mountAvisoEntrada(mountCookies);
   mountEmbeds();
   mountForm();
   mountConfirmacao();
