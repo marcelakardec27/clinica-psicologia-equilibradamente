@@ -19,7 +19,7 @@ window.SITE = {
   },
   /* Popup de entrada. ativo: false desliga. de/ate: AAAA-MM-DD, inclusive. */
   avisoEntrada: {
-    ativo: true,
+    ativo: false,
     de: "2026-12-20",
     ate: "2027-01-06",
     chave: "equilibra-aviso-natal-2026",
